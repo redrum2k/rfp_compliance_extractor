@@ -52,7 +52,7 @@ SECTION_PATTERNS = [
     (re.compile(r"\bdeliverables?\b|\bschedule\s+of\s+(?:deliverables?|milestones?)\b|\bperiod\s+of\s+performance\b|\btimeline\b|\bproject\s+schedule\b|\bterm\s+of\s+(?:contract|agreement|engagement)\b", re.IGNORECASE), "Deliverables / Schedule"),
 
     # --- Submission / Proposal process (broader for commercial RFPs) ---
-    (re.compile(r"\bproposal\s+(?:requirements?|content|format|structure|preparation|submission)\b|\bsubmission\s+(?:requirements?|instructions?|guidelines?|process|deadline)\b|\bproposer\s+(?:qualifications?|requirements?)\b|\bselection\s+process\b|\bnotification\b", re.IGNORECASE), "Section L"),
+    (re.compile(r"\bproposal\s+(?:requirements?|content|format|structure|preparation|submission)\b|\bsubmission\s+(?:requirements?|instructions?|guidelines?|process|deadline)\b|\bproposer\s+(?:qualifications?|requirements?)\b", re.IGNORECASE), "Section L"),
 
     # --- Attachments ---
     (re.compile(r"\bexhibit\b|\battachment\b|\bappendix\b|\bcertification\b", re.IGNORECASE), "Attachments / Certifications"),

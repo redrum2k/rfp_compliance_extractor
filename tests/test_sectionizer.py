@@ -84,6 +84,33 @@ class TestInferSection:
         # Heading is 'PROPOSAL EVALUATION SCORECARD' → Evaluation Criteria
         assert infer_section(p["text"]) == "Evaluation Criteria"
 
+    def test_selection_process_in_body_does_not_trigger_section_l(self):
+        """
+        Regression: MCCVB PDF page 11 body text contains 'selection process'
+        at position 139–156 within the 200-char heading zone. Must not fire
+        the Section L pattern — there is no Section L in this document.
+        """
+        # Mirrors the actual page 11 heading zone text
+        text = (
+            "\xa0\n17\xa0|\xa0P a g e \xa0\n\xa0\n\xa0\n"
+            "Notifications will be made by Wednesday, June 30 to let agencies know \n"
+            "whether there is a desire to move forward in the selection process with \n"
+            "presentations. MCCVB will make best e"
+        )
+        assert infer_section(text) == "Unknown"
+
+    def test_notification_in_body_does_not_trigger_section_l(self):
+        """
+        Regression: 'notification' was a sub-pattern in the Section L compound
+        regex. Body text starting with 'Notifications will be made...' must not
+        be classified as Section L.
+        """
+        text = (
+            "\xa0\n11\xa0|\xa0P a g e \xa0\n\xa0\n\xa0\n"
+            "Notifications will be sent to all registered vendors by email."
+        )
+        assert infer_section(text) == "Unknown"
+
 
 # ---------------------------------------------------------------------------
 # label_pages — carry-forward logic
