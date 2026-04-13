@@ -30,17 +30,17 @@ SECTION_PATTERNS = [
     (re.compile(r"\bproposal\s+(?:format|preparation|instructions?)\b", re.IGNORECASE), "Section L"),
 
     # --- Evaluation ---
-    (re.compile(r"\bevaluation\s+(criteria|factors|methodology)\b", re.IGNORECASE), "Evaluation Criteria"),
-    (re.compile(r"\bbasis\s+of\s+award\b|\baward\s+(criteria|factors)\b", re.IGNORECASE), "Evaluation Criteria"),
+    (re.compile(r"\bevaluation\s+(?:criteria|factors|methodology|scorecard|score\s*card)\b", re.IGNORECASE), "Evaluation Criteria"),
+    (re.compile(r"\bproposal\s+evaluation\b|\bbasis\s+of\s+award\b|\baward\s+(criteria|factors)\b", re.IGNORECASE), "Evaluation Criteria"),
 
     # --- Past Performance ---
     (re.compile(r"\bpast\s+performance\b|\bcorporate\s+experience\b", re.IGNORECASE), "Past Performance"),
 
-    # --- Pricing ---
-    (re.compile(r"\bpric(?:ing|e)\s*(?:volume|schedule|proposal|section)?\b|\bcost\s+(?:volume|proposal)\b", re.IGNORECASE), "Pricing"),
+    # --- Pricing / Budget ---
+    (re.compile(r"\bpric(?:ing|e)\s*(?:volume|schedule|proposal|section)?\b|\bcost\s+(?:volume|proposal)\b|\bbudget\b|\bfee\s+(?:schedule|structure|proposal)\b|\bcompensation\b", re.IGNORECASE), "Pricing / Contract Admin"),
 
     # --- Management / Staffing ---
-    (re.compile(r"\bmanagement\s+(?:approach|plan|volume)\b|\bstaffing\s+plan\b|\bkey\s+personnel\b", re.IGNORECASE), "Management / Staffing"),
+    (re.compile(r"\bmanagement\s+(?:approach|plan|volume)\b|\bstaffing\s+plan\b|\bkey\s+personnel\b|\bagency\s+team\b|\bproject\s+team\b", re.IGNORECASE), "Management / Staffing"),
 
     # --- Technical ---
     (re.compile(r"\btechnical\s+(?:approach|volume|requirements?|proposal)\b", re.IGNORECASE), "Technical"),
@@ -48,8 +48,11 @@ SECTION_PATTERNS = [
     # --- Security ---
     (re.compile(r"\bsecurity\s+(?:requirements?|clearance|plan)\b|\bclassified\b", re.IGNORECASE), "Security / Compliance"),
 
-    # --- Deliverables / Schedule ---
-    (re.compile(r"\bdeliverables?\b|\bschedule\s+of\s+(?:deliverables?|milestones?)\b|\bperiod\s+of\s+performance\b", re.IGNORECASE), "Deliverables / Schedule"),
+    # --- Deliverables / Schedule / Timeline ---
+    (re.compile(r"\bdeliverables?\b|\bschedule\s+of\s+(?:deliverables?|milestones?)\b|\bperiod\s+of\s+performance\b|\btimeline\b|\bproject\s+schedule\b|\bterm\s+of\s+(?:contract|agreement|engagement)\b", re.IGNORECASE), "Deliverables / Schedule"),
+
+    # --- Submission / Proposal process (broader for commercial RFPs) ---
+    (re.compile(r"\bproposal\s+(?:requirements?|content|format|structure|preparation|submission)\b|\bsubmission\s+(?:requirements?|instructions?|guidelines?|process|deadline)\b|\bproposer\s+(?:qualifications?|requirements?)\b|\bselection\s+process\b|\bnotification\b", re.IGNORECASE), "Section L"),
 
     # --- Attachments ---
     (re.compile(r"\bexhibit\b|\battachment\b|\bappendix\b|\bcertification\b", re.IGNORECASE), "Attachments / Certifications"),
@@ -57,9 +60,15 @@ SECTION_PATTERNS = [
 
 
 def infer_section(page_text: str) -> str:
-    """Return the first matching section label for a page's text, or 'Unknown'."""
+    """
+    Return the first matching section label for a page's text, or 'Unknown'.
+    Only scans the first 200 chars of each page (the heading zone). Actual
+    section headings appear immediately after the page-number header; body-text
+    mentions of section names can be thousands of chars into the page.
+    """
+    heading_zone = page_text[:200]
     for pattern, label in SECTION_PATTERNS:
-        if pattern.search(page_text):
+        if pattern.search(heading_zone):
             return label
     return "Unknown"
 
