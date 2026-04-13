@@ -1,4 +1,4 @@
-from typing import Optional, Literal
+from typing import Optional
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -25,7 +25,7 @@ class RequirementItem(BaseModel):
     section_label: str = "Unknown"
     page_number: int
     evidence_snippet: str = ""
-    priority: Literal["High", "Medium", "Low"] = "Medium"
+    priority: str = "Medium"
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
     response_action: str = ""
     owner: Optional[str] = None
