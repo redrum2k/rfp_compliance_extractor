@@ -13,7 +13,7 @@ def req(text: str, snippet: str = "") -> RequirementItem:
 
 
 # ---------------------------------------------------------------------------
-# is_high_risk — individual keyword families
+# is_high_risk - individual keyword families
 # ---------------------------------------------------------------------------
 
 class TestIsHighRisk:
@@ -52,7 +52,7 @@ class TestIsHighRisk:
 
 
 # ---------------------------------------------------------------------------
-# flag_high_risk — list mutation
+# flag_high_risk - list mutation
 # ---------------------------------------------------------------------------
 
 class TestFlagHighRisk:

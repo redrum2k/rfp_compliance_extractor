@@ -27,7 +27,7 @@ class TestPriorityCoercion:
         assert r.priority == "Low"
 
     def test_invalid_priority_coerces_to_medium(self):
-        # LLM may return "CRITICAL", "Urgent", etc. — must not raise.
+        # LLM may return "CRITICAL", "Urgent", etc. - must not raise.
         r = RequirementItem(**_base(priority="CRITICAL"))
         assert r.priority == "Medium"
 

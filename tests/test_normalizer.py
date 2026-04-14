@@ -18,7 +18,7 @@ def req(text: str, priority: str = "Medium", page: int = 1, category: str = "Oth
 
 class TestDeduplicate:
     def test_removes_near_duplicate(self):
-        # token_sort_ratio score: 94.2 — well above the 88 threshold
+        # token_sort_ratio score: 94.2 - well above the 88 threshold
         items = [
             req("Proposals shall be submitted in 12-point Times New Roman font"),
             req("Proposals must be submitted in 12-point Times New Roman font"),
@@ -27,7 +27,7 @@ class TestDeduplicate:
         assert len(result) == 1
 
     def test_keeps_distinct_requirements(self):
-        # token_sort_ratio score: 32.4 — well below the 88 threshold
+        # token_sort_ratio score: 32.4 - well below the 88 threshold
         items = [
             req("Submit proposals in 12-point Times New Roman font"),
             req("All key personnel must hold an active security clearance"),
@@ -113,7 +113,7 @@ class TestNormalize:
         # Use strings with a real similarity score ≥ 88 for the near-dup pair
         items = [
             req("Proposals shall be submitted in 12-point Times New Roman font", priority="Low", page=1),
-            req("High priority item — security clearance required", priority="High", page=5),
+            req("High priority item - security clearance required", priority="High", page=5),
             req("Proposals must be submitted in 12-point Times New Roman font", priority="Low", page=1),  # near-dup (score 94.2)
         ]
         result = normalize(items)

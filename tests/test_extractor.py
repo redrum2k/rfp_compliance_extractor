@@ -47,7 +47,7 @@ class TestExtractChunkSuccess:
         assert len(result) == 1
 
     def test_injects_section_label_from_chunk(self):
-        """Regression: Claude never returns section_label — extractor must inject it."""
+        """Regression: Claude never returns section_label - extractor must inject it."""
         with patch("src.extractor._client", _mock_client(VALID_API_RESPONSE)):
             result = extract_chunk(SAMPLE_CHUNK)
         assert result[0]["section_label"] == "Section L"

@@ -16,7 +16,7 @@ def heading_page(num: int, heading: str, body: str = "Some body text here.") -> 
 
 
 # ---------------------------------------------------------------------------
-# infer_section — heading detection
+# infer_section - heading detection
 # ---------------------------------------------------------------------------
 
 class TestInferSection:
@@ -41,11 +41,11 @@ class TestInferSection:
         assert infer_section(p["text"]) == "Attachments / Certifications"
 
     def test_detects_section_l(self):
-        p = heading_page(3, "Section L — Instructions to Offerors")
+        p = heading_page(3, "Section L - Instructions to Offerors")
         assert infer_section(p["text"]) == "Section L"
 
     def test_detects_section_m(self):
-        p = heading_page(4, "Section M — Evaluation Factors")
+        p = heading_page(4, "Section M - Evaluation Factors")
         assert infer_section(p["text"]) == "Section M"
 
     def test_returns_unknown_for_intro_page(self):
@@ -88,7 +88,7 @@ class TestInferSection:
         """
         Regression: MCCVB PDF page 11 body text contains 'selection process'
         at position 139–156 within the 200-char heading zone. Must not fire
-        the Section L pattern — there is no Section L in this document.
+        the Section L pattern - there is no Section L in this document.
         """
         # Mirrors the actual page 11 heading zone text
         text = (
@@ -113,7 +113,7 @@ class TestInferSection:
 
 
 # ---------------------------------------------------------------------------
-# label_pages — carry-forward logic
+# label_pages - carry-forward logic
 # ---------------------------------------------------------------------------
 
 class TestLabelPages:

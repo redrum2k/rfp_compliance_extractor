@@ -23,6 +23,6 @@ requirement_id, priority, is_high_risk, section_label, page_number, category, re
 ## Configuration
 
 Set in `.env`:
-- `ANTHROPIC_API_KEY` — your Anthropic API key (required)
-- `MODEL_NAME` — Claude model to use (default: claude-3-5-haiku-latest)
-- `CHUNK_SIZE` — pages per extraction chunk (default: 5, reduce to 3 for very dense PDFs)
+- `ANTHROPIC_API_KEY` - your Anthropic API key (required)
+- `MODEL_NAME` - Claude model to use (default: claude-3-5-haiku-latest)
+- `CHUNK_SIZE` - pages per extraction chunk (default: 5, reduce to 3 for very dense PDFs)

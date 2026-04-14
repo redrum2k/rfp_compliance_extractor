@@ -11,14 +11,14 @@ _client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
 SYSTEM_PROMPT = """You are a government RFP compliance analyst. Extract every requirement, rule, deadline, and constraint from the provided text.
 
 Return ONLY a valid JSON array. No explanation, no markdown, no preamble. Each element must be a JSON object with these exact keys:
-- requirement_text: string — the exact or paraphrased requirement
-- category: string — one of: "Submission / Formatting", "Technical", "Management / Staffing", "Past Performance", "Security / Compliance", "Pricing / Contract Admin", "Evaluation Criteria", "Deliverables / Schedule", "Attachments / Certifications", "Other"
-- page_number: integer — page number where the requirement appears
-- evidence_snippet: string — direct quote (≤150 chars) from the source text
-- priority: string — "High", "Medium", or "Low"
-- confidence: float — 0.0 to 1.0 representing your extraction confidence
-- response_action: string — what the offeror must do to comply
-- owner: string or null — suggested responsible party (e.g. "Technical Lead", "Contracts Officer") or null
+- requirement_text: string - the exact or paraphrased requirement
+- category: string - one of: "Submission / Formatting", "Technical", "Management / Staffing", "Past Performance", "Security / Compliance", "Pricing / Contract Admin", "Evaluation Criteria", "Deliverables / Schedule", "Attachments / Certifications", "Other"
+- page_number: integer - page number where the requirement appears
+- evidence_snippet: string - direct quote (≤150 chars) from the source text
+- priority: string - "High", "Medium", or "Low"
+- confidence: float - 0.0 to 1.0 representing your extraction confidence
+- response_action: string - what the offeror must do to comply
+- owner: string or null - suggested responsible party (e.g. "Technical Lead", "Contracts Officer") or null
 
 If no requirements are found in the text, return an empty array: []"""
 
@@ -49,7 +49,7 @@ def extract_chunk(chunk: dict, max_retries: int = 2) -> list[dict]:
             parsed = json.loads(cleaned)
             if not isinstance(parsed, list):
                 return []
-            # Stamp section_label from chunk metadata onto each item —
+            # Stamp section_label from chunk metadata onto each item -
             # Claude doesn't return this field, so we inject it here.
             for req in parsed:
                 req["section_label"] = chunk["section_label"]

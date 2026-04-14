@@ -1,4 +1,5 @@
 import os
+import base64
 import html as _html
 import streamlit as st
 import pandas as pd
@@ -9,7 +10,6 @@ load_dotenv()
 # ── Page config (must come first) ──────────────────────────────────────────────
 st.set_page_config(
     page_title="RFP Compliance Extractor",
-    page_icon="📋",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -34,12 +34,8 @@ st.markdown("""
     --gray-500:    #64748B;
     --gray-600:    #475569;
     --gray-900:    #0F172A;
-    --red-bg:      #FEE2E2;
-    --red-fg:      #991B1B;
-    --amber-bg:    #FEF3C7;
-    --amber-fg:    #92400E;
-    --green-bg:    #DCFCE7;
-    --green-fg:    #166534;
+    --crimson-bg:  #FEE2E2;
+    --crimson-fg:  #991B1B;
     --shadow-sm:   0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
     --shadow:      0 4px 16px rgba(27,64,214,0.07), 0 2px 6px rgba(15,23,42,0.05);
     --shadow-lg:   0 10px 40px rgba(27,64,214,0.11), 0 4px 16px rgba(15,23,42,0.07);
@@ -115,16 +111,10 @@ footer { display: none !important; visibility: hidden !important; }
     gap: 0.55rem;
 }
 
-.rfp-logo-mark {
-    width: 34px; height: 34px;
-    background: rgba(255,255,255,0.15);
-    border: 1.5px solid rgba(255,255,255,0.3);
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    backdrop-filter: blur(6px);
+.rfp-logo-img {
+    width: 64px; height: 64px;
+    border-radius: 8px;
+    object-fit: contain;
     flex-shrink: 0;
 }
 
@@ -205,24 +195,101 @@ footer { display: none !important; visibility: hidden !important; }
     margin-bottom: 1.25rem;
 }
 
-/* Streamlit file uploader overrides */
-[data-testid="stFileUploader"] > div {
+/* === FILE UPLOADER ======================================================== */
+/*
+ * After a file is uploaded Streamlit swaps the dropzone div for a <section>
+ * element containing the file chip.  We must paint both states white.
+ */
+
+/* Dropzone (before upload) */
+[data-testid="stFileUploader"] > div,
+[data-testid="stFileUploader"] > div > div {
     background: var(--gray-50) !important;
     border: 2px dashed var(--gray-200) !important;
     border-radius: 10px !important;
     transition: border-color 0.2s, background 0.2s !important;
 }
 
-[data-testid="stFileUploader"] > div:hover {
+[data-testid="stFileUploader"] > div:hover,
+[data-testid="stFileUploader"] > div > div:hover {
     border-color: var(--blue) !important;
     background: var(--blue-tint) !important;
 }
+
+/* File-list container (after upload - Streamlit uses a <section> here) */
+[data-testid="stFileUploader"] > section,
+[data-testid="stFileUploader"] section {
+    background: var(--white) !important;
+    border: 1px solid var(--gray-200) !important;
+    border-radius: 10px !important;
+    padding: 0.5rem !important;
+}
+
+/* Individual file chip */
+[data-testid="stFileUploaderFile"] {
+    background: var(--gray-50) !important;
+    border: 1px solid var(--gray-200) !important;
+    border-radius: 8px !important;
+    color: var(--gray-900) !important;
+}
+
+/* File name + size text - only <small> and <p>, not <span> (SVG icons use span) */
+[data-testid="stFileUploaderFile"] small,
+[data-testid="stFileUploaderFile"] p {
+    color: var(--gray-500) !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+}
+
+[data-testid="stFileUploaderFile"] svg { fill: var(--gray-400) !important; }
 
 [data-testid="stFileUploaderDropzoneInstructions"] p,
 [data-testid="stFileUploaderDropzone"] p {
     font-family: 'IBM Plex Sans', sans-serif !important;
     color: var(--gray-500) !important;
     font-size: 0.85rem !important;
+}
+
+/* === STATUS WIDGET ======================================================= */
+/*
+ * st.status() renders as an expander.  The header contains a Material Icons
+ * <span> with ligature text (e.g. "arrow_drop_down").  Never set font-family
+ * on bare <span> elements inside the expander - it breaks icon rendering.
+ */
+
+/* Outer card */
+div[data-testid="stExpander"] {
+    background: var(--white) !important;
+    border: 1px solid var(--gray-200) !important;
+    border-radius: var(--radius) !important;
+    box-shadow: var(--shadow-sm) !important;
+    overflow: hidden !important;
+}
+
+/* Header row */
+div[data-testid="stExpander"] > div:first-child,
+div[data-testid="stExpander"] summary,
+div[data-testid="stExpander"] > details > summary {
+    background: var(--white) !important;
+    color: var(--gray-900) !important;
+    border-bottom: 1px solid var(--gray-100) !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+}
+
+/* Paragraph text in body - safe to restyle */
+div[data-testid="stExpander"] p {
+    color: var(--gray-700) !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    font-size: 0.83rem !important;
+}
+
+/* Body background */
+div[data-testid="stExpander"] > div:last-child,
+div[data-testid="stExpander"] > details > div {
+    background: var(--gray-50) !important;
+    padding: 0.75rem 1rem !important;
+    color: var(--gray-600) !important;
 }
 
 /* === BUTTON =============================================================== */
@@ -254,7 +321,7 @@ footer { display: none !important; visibility: hidden !important; }
     box-shadow: 0 2px 8px rgba(27,64,214,0.2) !important;
 }
 
-/* Download button — outlined variant */
+/* Download button - outlined variant */
 .stDownloadButton > button {
     background: var(--white) !important;
     color: var(--blue) !important;
@@ -351,7 +418,6 @@ div[data-testid="stExpander"],
 
 .c-blue   { color: var(--blue); }
 .c-red    { color: #DC2626; }
-.c-amber  { color: #D97706; }
 .c-slate  { color: var(--gray-600); }
 
 .metric-lbl {
@@ -416,8 +482,8 @@ table.ctable {
 }
 
 .ctable tbody tr:hover    { background: #F5F8FF; }
-.ctable tbody tr.tr-risk  { background: #FFFDF0; }
-.ctable tbody tr.tr-risk:hover { background: #FEF9E0; }
+.ctable tbody tr.tr-risk  { box-shadow: inset 3px 0 0 #DC2626; }
+.ctable tbody tr.tr-risk:hover { background: #F5F8FF; }
 
 .ctable td {
     padding: 0.8rem 1rem;
@@ -473,20 +539,19 @@ table.ctable {
     text-transform: uppercase;
 }
 
-.bg-high    { background: var(--red-bg);   color: var(--red-fg); }
-.bg-medium  { background: var(--amber-bg); color: var(--amber-fg); }
-.bg-low     { background: var(--green-bg); color: var(--green-fg); }
+.bg-high    { background: var(--blue);     color: #fff; }
+.bg-medium  { background: var(--blue-tint); color: var(--blue); }
+.bg-low     { background: var(--gray-100); color: var(--gray-500); }
 .bg-section { background: #E8ECFF; color: #3040B0;
               font-size: 0.66rem; font-weight: 500; text-transform: none; letter-spacing: 0; }
 
 .risk-tag {
     display: inline-flex;
     align-items: center;
-    gap: 0.2rem;
     font-size: 0.66rem;
     font-weight: 700;
     color: #DC2626;
-    background: #FEE2E2;
+    background: var(--crimson-bg);
     padding: 0.15rem 0.45rem;
     border-radius: 4px;
     text-transform: uppercase;
@@ -501,7 +566,7 @@ table.ctable {
     color: var(--gray-400);
 }
 
-.empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.empty-state .empty-icon { margin-bottom: 0.75rem; }
 .empty-state .empty-title {
     font-family: 'Sora', sans-serif;
     font-size: 1rem;
@@ -555,20 +620,23 @@ if "final_items" not in st.session_state:
     st.session_state.final_items = None
 
 # ── Hero ───────────────────────────────────────────────────────────────────────
-st.markdown("""
+_logo_path = os.path.join(os.path.dirname(__file__), "src", "govdash-social-preview.png")
+with open(_logo_path, "rb") as _f:
+    _logo_b64 = base64.b64encode(_f.read()).decode()
+
+st.markdown(f"""
 <div class="rfp-hero">
   <div class="rfp-nav">
     <div class="rfp-logo">
-      <div class="rfp-logo-mark">📋</div>
-      <span class="rfp-logo-name">ComplianceIQ</span>
+      <img class="rfp-logo-img" src="data:image/png;base64,{_logo_b64}" alt="Govdash logo"/>
+      <span class="rfp-logo-name">Govdash</span>
     </div>
-    <span class="rfp-pill">Powered by Claude</span>
   </div>
-  <div class="rfp-eyebrow">AI for Government Contracting</div>
+  <div class="rfp-eyebrow">Full AI Workflow for Securing Your GovCons</div>
   <h1 class="rfp-headline">Extract <span>&amp; manage</span><br>RFP compliance.</h1>
   <p class="rfp-sub">
-    Upload any government solicitation PDF and get a structured compliance
-    matrix — requirements prioritised, risks flagged, sections labelled —
+    Upload any Request for Proposal PDF and get a structured compliance
+    matrix - requirements prioritised, risks flagged, sections labelled -
     in seconds.
   </p>
 </div>
@@ -598,23 +666,23 @@ if uploaded_file and run_btn:
     st.session_state.final_items = None          # clear previous results
 
     with st.status("Extracting compliance requirements…", expanded=True) as status:
-        st.write("📄 Parsing PDF pages…")
+        st.write("Parsing PDF pages…")
         file_bytes = uploaded_file.read()
         pages = parse_pdf(file_bytes)
         pages = label_pages(pages)
         chunks = chunk_pages(pages)
-        st.write(f"✓ {len(pages)} pages → {len(chunks)} chunks")
+        st.write(f"{len(pages)} pages → {len(chunks)} chunks")
 
         raw_items: list[dict] = []
         for i, chunk in enumerate(chunks, 1):
             st.write(
-                f"🔍 Chunk {i}/{len(chunks)} — "
+                f"Chunk {i}/{len(chunks)} - "
                 f"**{chunk['section_label']}** "
                 f"(pages {chunk['start_page']}–{chunk['end_page']})"
             )
             raw_items.extend(extract_chunk(chunk))
 
-        st.write("⚙️ Validating and deduplicating…")
+        st.write("Validating and deduplicating…")
         validated: list[RequirementItem] = []
         for item in raw_items:
             try:
@@ -628,7 +696,7 @@ if uploaded_file and run_btn:
 
         n = len(final_items)
         status.update(
-            label=f"✓ Done — {n} requirement{'s' if n != 1 else ''} extracted",
+            label=f"Done - {n} requirement{'s' if n != 1 else ''} extracted",
             state="complete",
             expanded=False,
         )
@@ -658,7 +726,7 @@ if final_items is not None:
             <div class="metric-lbl">High Risk</div>
           </div>
           <div class="metric-card">
-            <div class="metric-val c-amber">{high_pri}</div>
+            <div class="metric-val c-blue">{high_pri}</div>
             <div class="metric-lbl">High Priority</div>
           </div>
           <div class="metric-card">
@@ -671,7 +739,7 @@ if final_items is not None:
         # --- Tabs ----------------------------------------------------------
         tab_full, tab_risk = st.tabs([
             f"Full Matrix  ({total})",
-            f"⚠ High-Risk  ({high_risk})",
+            f"High-Risk  ({high_risk})",
         ])
 
         def _escape(s) -> str:
@@ -682,8 +750,8 @@ if final_items is not None:
             rows = []
             for r in items:
                 pcls  = PRI_CLS.get(r.priority, "bg-medium")
-                sec   = _escape(r.section_label) if r.section_label != "Unknown" else "—"
-                risk  = '<span class="risk-tag">⚠ Risk</span>' if r.is_high_risk else ""
+                sec   = _escape(r.section_label) if r.section_label != "Unknown" else "-"
+                risk  = '<span class="risk-tag">Risk</span>' if r.is_high_risk else ""
                 trcls = "tr-risk" if r.is_high_risk else ""
                 rows.append(f"""
                 <tr class="{trcls}">
@@ -693,7 +761,7 @@ if final_items is not None:
                   <td><span class="badge bg-section">{sec}</span></td>
                   <td class="td-pg">{r.page_number}</td>
                   <td class="td-text">{_escape(r.requirement_text)}</td>
-                  <td class="td-action">{_escape(r.response_action) or '—'}</td>
+                  <td class="td-action">{_escape(r.response_action) or '-'}</td>
                   <td class="td-cat">{_escape(r.category)}</td>
                 </tr>""")
             return f"""
@@ -712,36 +780,41 @@ if final_items is not None:
 
         EMPTY = """
         <div class="empty-state">
-          <div class="empty-icon">✅</div>
+          <div class="empty-icon">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="22" cy="22" r="20" stroke="#E2E8F0" stroke-width="1.5" fill="#F8FAFC"/>
+              <path d="M14 22l6 6 10-10" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
           <div class="empty-title">No high-risk items</div>
           <div class="empty-sub">All extracted requirements passed the risk check.</div>
         </div>"""
 
         with tab_full:
             st.markdown(build_table(final_items), unsafe_allow_html=True)
-            st.markdown("<div style='padding:0.85rem 1.25rem;border-top:1px solid var(--gray-100)'>",
-                        unsafe_allow_html=True)
-            st.download_button(
-                label="⬇ Download CSV",
-                data=to_csv(final_items),
-                file_name="compliance_matrix.csv",
-                mime="text/csv",
-            )
-            st.markdown("</div>", unsafe_allow_html=True)
+            _, dl_col = st.columns([5, 1])
+            with dl_col:
+                st.download_button(
+                    label="Download CSV",
+                    data=to_csv(final_items),
+                    file_name="compliance_matrix.csv",
+                    mime="text/csv",
+                    use_container_width=True,
+                )
 
         with tab_risk:
             hi = [r for r in final_items if r.is_high_risk]
             if hi:
                 st.markdown(build_table(hi), unsafe_allow_html=True)
-                st.markdown("<div style='padding:0.85rem 1.25rem;border-top:1px solid var(--gray-100)'>",
-                            unsafe_allow_html=True)
-                st.download_button(
-                    label="⬇ Download High-Risk CSV",
-                    data=to_csv(hi),
-                    file_name="high_risk_requirements.csv",
-                    mime="text/csv",
-                    key="dl_risk",
-                )
-                st.markdown("</div>", unsafe_allow_html=True)
+                _, dl_col_risk = st.columns([5, 1])
+                with dl_col_risk:
+                    st.download_button(
+                        label="Download High-Risk CSV",
+                        data=to_csv(hi),
+                        file_name="high_risk_requirements.csv",
+                        mime="text/csv",
+                        key="dl_risk",
+                        use_container_width=True,
+                    )
             else:
                 st.markdown(EMPTY, unsafe_allow_html=True)

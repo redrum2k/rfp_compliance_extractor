@@ -2,7 +2,7 @@ import io
 import pandas as pd
 from src.schemas import RequirementItem
 
-# Column order for export — more readable than model_dump() default order
+# Column order for export - more readable than model_dump() default order
 EXPORT_COLUMNS = [
     "requirement_id",
     "priority",
