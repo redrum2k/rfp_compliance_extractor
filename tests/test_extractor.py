@@ -78,6 +78,17 @@ class TestExtractChunkSuccess:
 # ---------------------------------------------------------------------------
 
 class TestExtractChunkErrors:
+    def test_skips_non_objects_and_keeps_surrounding_requirements(self):
+        first = json.loads(VALID_API_RESPONSE)[0]
+        second = {**first, "requirement_text": "Include a cover letter"}
+        response = json.dumps([first, None, "unexpected text", [], second])
+        with patch("src.extractor._client", _mock_client(response)):
+            result = extract_chunk(SAMPLE_CHUNK)
+        assert result == [
+            {**first, "section_label": SAMPLE_CHUNK["section_label"]},
+            {**second, "section_label": SAMPLE_CHUNK["section_label"]},
+        ]
+
     def test_returns_empty_list_on_json_decode_error(self):
         with patch("src.extractor._client", _mock_client("not valid json at all")):
             result = extract_chunk(SAMPLE_CHUNK)

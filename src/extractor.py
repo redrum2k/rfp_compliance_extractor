@@ -49,11 +49,12 @@ def extract_chunk(chunk: dict, max_retries: int = 2) -> list[dict]:
             parsed = json.loads(cleaned)
             if not isinstance(parsed, list):
                 return []
-            # Stamp section_label from chunk metadata onto each item -
-            # Claude doesn't return this field, so we inject it here.
-            for req in parsed:
-                req["section_label"] = chunk["section_label"]
-            return parsed
+            # Keep usable rows and take the section label from the source chunk.
+            return [
+                {**req, "section_label": chunk["section_label"]}
+                for req in parsed
+                if isinstance(req, dict)
+            ]
         except anthropic.RateLimitError:
             if attempt < max_retries:
                 time.sleep(2 ** attempt)
